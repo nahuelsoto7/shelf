@@ -1,4 +1,4 @@
-"""shelf import FILE"""
+﻿"""shelf import FILE"""
 
 from __future__ import annotations
 
@@ -30,6 +30,7 @@ def run(args: argparse.Namespace, store: Store) -> int:
         for row in reader:
             key = (row["title"], row["author"])
             if key in known:
+                print(f"Already on shelf: {key[0]} by {key[1]}")
                 continue
             book = store.add(*key)
             known.add(key)

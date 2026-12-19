@@ -129,7 +129,9 @@ class ImportCommandTest(ShelfTestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), [
-            "Added #2 [to-read] Neverwhere by Neil Gaiman",
+                        "Already on shelf: Dune by Frank Herbert",
+                        "Added #2 [to-read] Neverwhere by Neil Gaiman",
+                                    "Already on shelf: Neverwhere by Neil Gaiman",
         ])
         self.assertEqual(listed.stdout.splitlines(), [
             "#1 [to-read] Dune by Frank Herbert",
