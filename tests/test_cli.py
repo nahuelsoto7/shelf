@@ -94,6 +94,59 @@ class StartAndFinishCommandTest(ShelfTestCase):
         self.assertEqual(result.stderr, "shelf: error: no book with id 42\n")
 
 
+class ImportCommandTest(ShelfTestCase):
+    def write_csv(self, text: str) -> str:
+        path = self.home / "books.csv"
+        path.write_text(text, encoding="utf-8")
+        return str(path)
+
+    def test_import_adds_books_from_a_title_author_csv(self):
+        path = self.write_csv(
+            "title,author\n"
+            "Dune,Frank Herbert\n"
+            "Kindred,Octavia E. Butler\n"
+        )
+
+        result = self.shelf("import", path)
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [
+            "Added #1 [to-read] Dune by Frank Herbert",
+            "Added #2 [to-read] Kindred by Octavia E. Butler",
+        ])
+
+    def test_import_adds_only_books_that_are_new(self):
+        self.shelf("add", "Dune", "Frank Herbert")
+        path = self.write_csv(
+            "title,author\n"
+            "Dune,Frank Herbert\n"
+            "Neverwhere,Neil Gaiman\n"
+            "Neverwhere,Neil Gaiman\n"
+        )
+
+        result = self.shelf("import", path)
+        listed = self.shelf("list")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [
+                        "Already on shelf: Dune by Frank Herbert",
+                        "Added #2 [to-read] Neverwhere by Neil Gaiman",
+                                    "Already on shelf: Neverwhere by Neil Gaiman",
+        ])
+        self.assertEqual(listed.stdout.splitlines(), [
+            "#1 [to-read] Dune by Frank Herbert",
+            "#2 [to-read] Neverwhere by Neil Gaiman",
+        ])
+
+    def test_import_rejects_a_header_other_than_title_author(self):
+        path = self.write_csv("name,writer\nDune,Frank Herbert\n")
+
+        result = self.shelf("import", path)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stderr, "shelf: error: CSV header must be title,author\n")
+
+
 class UsageTest(ShelfTestCase):
     def test_a_missing_command_is_a_usage_error(self):
         result = self.shelf()
