@@ -1,4 +1,4 @@
-﻿"""shelf import FILE"""
+"""shelf import FILE"""
 
 from __future__ import annotations
 
