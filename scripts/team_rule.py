@@ -18,6 +18,7 @@ WHY = (
 )
 FIX = (
     "Use what the standard library already has, like csv, json or datetime. "
+    "If it really thinks it needs a package, it stops and names the package and why in the pull request. It never installs anything. No exceptions in shelf/ or tests/."
     "If you really need a package, stop and name it and why in the pull request. "
     "Never install anything. No exceptions in shelf/ or tests/."
 )
