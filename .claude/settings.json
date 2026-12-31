@@ -1,0 +1,20 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3 \"${CLAUDE_PROJECT_DIR}/scripts/stop_gate.py\"",
+            "timeout": 120
+          },
+          {
+            "type": "command",
+            "command": "py -3 \"${CLAUDE_PROJECT_DIR}/scripts/team_rule.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
